@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitmagic GDK Build Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a single engineering-report column; summary table first, then one 5W record per breakage, then measured limits. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --fg: #15181d;
+  --muted: #5b6370;
+  --line: #d9dde3;
+  --accent: #2f4fa2;
+  --code-bg: #eceef2;
+  --sev-crit: #b3261e;
+  --sev-high: #c2570c;
+  --sev-med: #8a6d00;
+  --sev-low: #5b6370;
+  --ok: #1f7a4a;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317; --surface: #1a1d23; --fg: #e7e9ed; --muted: #9aa2ae; --line: #2c3139;
+    --accent: #8fa8ec; --code-bg: #22262d;
+    --sev-crit: #f2766d; --sev-high: #f39a52; --sev-med: #e0c04d; --sev-low: #9aa2ae; --ok: #5cc98d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #1a1d23; --fg: #e7e9ed; --muted: #9aa2ae; --line: #2c3139;
+  --accent: #8fa8ec; --code-bg: #22262d;
+  --sev-crit: #f2766d; --sev-high: #f39a52; --sev-med: #e0c04d; --sev-low: #9aa2ae; --ok: #5cc98d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 72px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 2.3rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 600; }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 3px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.85rem; color: var(--muted); }
+.facts span b { color: var(--fg); font-weight: 500; }
+section { display: grid; gap: 16px; }
+.lede { font-size: 1.05rem; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 72ch; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td a { text-decoration: none; }
+td a:hover, td a:focus-visible { text-decoration: underline; }
+
+.sev { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; font-weight: 500; }
+.sev.crit { color: var(--sev-crit); }
+.sev.high { color: var(--sev-high); }
+.sev.med { color: var(--sev-med); }
+.sev.low { color: var(--sev-low); }
+.conf { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+
+.record { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--sev-low); border-radius: 4px; padding: 20px 22px; display: grid; gap: 14px; scroll-margin-top: 16px; }
+.record.crit { border-left-color: var(--sev-crit); }
+.record.high { border-left-color: var(--sev-high); }
+.record.med { border-left-color: var(--sev-med); }
+.rec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.rec-id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.w5 { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 7px 14px; margin: 0; }
+.w5 dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.w5 dd { margin: 0; min-width: 0; }
+.extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.extra > div { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.extra h4 { margin: 0; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+pre { margin: 0; background: var(--code-bg); border-radius: 4px; padding: 10px 12px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5; }
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.bars { display: grid; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 10px; align-items: center; font-size: 0.85rem; }
+.bar-row .lab { color: var(--muted); }
+.bar-track { height: 12px; background: var(--code-bg); border-radius: 2px; position: relative; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); }
+.bar-fill.bad { background: var(--sev-crit); }
+.bar-fill.warn { background: var(--sev-high); }
+.bar-row .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.floor-note { font-size: 0.8rem; color: var(--muted); }
+
+.held { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.held div { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; min-width: 0; }
+.held b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1rem; color: var(--ok); }
+.held p { font-size: 0.88rem; color: var(--muted); }
+
+footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+
+ol.plain { margin: 0; padding-left: 1.5em; display: grid; gap: 8px; max-width: 72ch; }
+ol.plain ul, ul.plain ul { margin: 4px 0 0; padding-left: 1.2em; display: grid; gap: 3px; }
+.final-status { display: inline-block; justify-self: start; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.04em; padding: 5px 10px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; background: var(--surface); }
+.back { margin-left: auto; font-family: var(--font-mono); font-size: 0.7rem; text-decoration: none; color: var(--muted); }
+.back:hover, .back:focus-visible { color: var(--accent); text-decoration: underline; }
+#index { scroll-margin-top: 16px; }
+section[id] { scroll-margin-top: 16px; }
+.exec { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; padding: 20px 22px; }
+.exec ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; max-width: 76ch; }
+nav.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 14px 18px; display: grid; gap: 8px; }
+nav.toc ol { margin: 0; padding-left: 1.4em; columns: 2 260px; column-gap: 28px; font-size: 0.9rem; }
+nav.toc li { break-inside: avoid; padding: 2px 0; }
+.engine h3 { margin-top: 6px; }
+.engine .takeaway { border-left: 3px solid var(--accent); padding-left: 12px; max-width: 76ch; }
+.autopsy h3 { margin-top: 8px; }
+.autopsy .note { color: var(--muted); font-style: italic; }
+@media (max-width: 560px) {
+  h1 { font-size: 1.8rem; }
+  .w5 { grid-template-columns: 1fr; gap: 2px; }
+  .w5 dd { margin-bottom: 8px; }
+  .bar-row { grid-template-columns: 96px minmax(0, 1fr) 54px; }
+  .record { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* additions for the generalised builder */
+.changelog { margin: 0; padding-left: 1.2em; line-height: 1.6; }
+.changelog li { margin: .2em 0; }
+.status { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; color: var(--ok); white-space: nowrap; }
+.w5 dd ul.plain, .extra ul.plain { margin-top: 4px; }
+.update { background: var(--code-bg); border-left: 3px solid var(--accent); border-radius: 4px; padding: 10px 14px; }
+.update p { max-width: none; }
+/* index sort and severity filter (templates/index.js) */
+.idx-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.idx-tools[hidden] { display: none; }
+.idx-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; min-height: 32px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip b { font-weight: 500; color: var(--muted); margin-left: 4px; }
+.chip[data-sev="crit"] { color: var(--sev-crit); }
+.chip[data-sev="high"] { color: var(--sev-high); }
+.chip[data-sev="med"] { color: var(--sev-med); }
+.chip[data-sev="low"] { color: var(--sev-low); }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: currentColor; background: var(--code-bg); box-shadow: inset 0 0 0 1px currentColor; }
+.idx-count { color: var(--muted); font-size: 0.78rem; }
+th button.sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+th button.sort .arr { opacity: 0.45; }
+th[aria-sort] button.sort { color: var(--fg); }
+th[aria-sort] button.sort .arr { opacity: 1; }
+.chip:focus-visible, th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head><body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">First edition (pre-jam) · A Slapjam 3 entry built entirely with the Bitmagic GDK, driven by Claude Code, as a test of whether Bitmagic Pro is worth keeping · last updated 27 Nov 2026 · 2 breakages (2 low)</div>
+  
+  <h1>Building a jam game with the Bitmagic GDK: what worked, what broke, what it cost</h1>
+  <p class="lede">A log of building one game, start to finish, with the Bitmagic GDK. The brief is to push the platform as hard as it will go: forged levels, generated characters, props, vehicles, skyboxes, music, cover art and trailer, the engine's strongest graphics features, and as many of its ready-made systems as the jam theme allows. The creator has made comparable games in plain three.js, Unity and other AI builders, so each entry is judged against doing the same work without Bitmagic. Problems use the 5W format (Who / What / When / Where / Why, then impact, mitigation and suggested fix), with IDs B1, B2… Things that worked, and what every paid job cost, are logged in their own sections below the cards.</p>
+  <div class="facts">
+    <span>Studio <b>Salty Tug (creator plus Claude Code as the building agent)</b></span>
+    <span>Jam <b>Slapjam 3 (starts 28 Nov 2026)</b></span>
+    <span>Agent <b>Claude Code (Claude Opus 5.5), the creator's own subscription</b></span>
+    <span>GDK <b>bitmagic CLI 0.1.92 (updated from 0.1.61), engine 3.1355</b></span>
+    <span>Plan <b>Bitmagic Pro (300 sparks per 5 hours, 1,500 per week), plus a purchased balance of 4,815 sparks</b></span>
+    <span>Target <b>bitmagic.ai and an itch.io HTML5 build</b></span>
+  </div>
+</header>
+<section id="state">
+  <h2>Current state</h2>
+  <ul class="plain">
+    <li><b>Pre-jam (27 Nov).</b> The CLI is installed, signed in and updated; Pro is active. The engine bundle and its agent docs (about 1 MB across 120 files) have been read. No game exists yet: the project is scaffolded once the Slapjam 3 theme is announced on 28 Nov.</li>
+    <li><b>Critical test, planned:</b> whether the engine's client-side multiplayer (lobby, remote characters, interpolation, world sync) can run against the creator's own Cloudflare Durable Object instead of Bitmagic's relay, for server-side persistence and for builds hosted off bitmagic.ai.</li>
+    <li><b>Next:</b> the theme, <code>bitmagic init</code>, the dev view, and the first forged level.</li>
+  </ul>
+</section>
+<section id="index">
+  <h2>Breakage index</h2>
+  <div class="idx-tools" hidden>
+    <div class="idx-filter" role="group" aria-label="Filter by severity">
+      <button type="button" class="chip" data-sev="" aria-pressed="true">All <b>2</b></button>
+      <button type="button" class="chip" data-sev="low" aria-pressed="false">Low <b>2</b></button>
+    </div>
+    <span class="idx-count mono" aria-live="polite"></span>
+  </div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>#</th><th>Severity</th><th>Breakage</th><th>Status</th></tr></thead>
+    <tbody>
+        <tr data-n="1" data-sev="low" data-rank="3"><td class="mono">B1</td><td><span class="sev low">Low</span></td><td><a href="#b1">The engine docs can only be read after <code>bitmagic init</code> has created a game on the account</a></td><td>Open</td></tr>
+        <tr data-n="2" data-sev="low" data-rank="3"><td class="mono">B2</td><td><span class="sev low">Low</span></td><td><a href="#b2">The CLI never shows the purchased spark balance</a></td><td>Open</td></tr>
+    </tbody></table></div>
+</section>
+<section id="cards">
+  <h2>The 5Ws, per breakage</h2>
+  <article class="record low" id="b1">
+    <div class="rec-head"><span class="rec-id">B1</span><h3>The engine docs can only be read after <code>bitmagic init</code> has created a game on the account</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator, or their agent, deciding whether the engine fits an idea before committing to it.</dd>
+      <dt>What</dt><dd>The capability docs (<code>engine/agent-docs</code>, the mechanic playbooks, the template list) arrive only inside a scaffolded project. <code>bitmagic init</code> downloads the engine and then creates a game on the account, and there is no flag to fetch the docs without creating one. To evaluate the engine first, we called the CLI's own engine-download functions from a small script.</dd>
+      <dt>When</dt><dd>27 Nov 2026, pre-jam evaluation.</dd>
+      <dt>Where</dt><dd><code>bitmagic init</code>; the docs live in the engine tarball it downloads.</dd>
+      <dt>Why</dt><dd>The docs are written for an agent already working inside a project.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>A throwaway game on the account, or an unsupported workaround, just to answer "can this engine do X?".</p></div>
+      <div><h4>Suggested fix</h4><p>A <code>bitmagic docs</code> command (or <code>init --no-mint</code>) that downloads the current engine's docs and template index without creating a game.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b2">
+    <div class="rec-head"><span class="rec-id">B2</span><h3>The CLI never shows the purchased spark balance</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator, or their agent, planning paid jobs such as forging levels and trailers.</dd>
+      <dt>What</dt><dd><code>bitmagic allowance</code> and <code>bitmagic usage</code> (including <code>--json</code>) show the 5-hour and weekly Pro allowance and whether the purchased balance may be spent, but not how many purchased sparks there are. The number (4,815 here) is only on the bitmagic.ai account page.</dd>
+      <dt>When</dt><dd>27 Nov 2026.</dd>
+      <dt>Where</dt><dd><code>bitmagic allowance</code>, <code>bitmagic usage</code>.</dd>
+      <dt>Why</dt><dd>Not known.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>An agent cannot warn the creator that the balance is running low without them checking the website.</p></div>
+      <div><h4>Suggested fix</h4><p>Add the balance to <code>allowance</code> and <code>usage</code>, and as a field in <code>allowance --json</code>.</p></div>
+    </div>
+  </article>
+</section>
+<section id="evaluation">
+  <h2>Pre-jam evaluation</h2>
+  <p>What the engine offers on paper, read from the engine source and docs before building anything. Each item is checked in play once the game uses it.</p>
+  <ul class="plain">
+    <li><b>Rendering:</b> stock three.js (the WebGPU renderer with a WebGL fallback), with these built on top: a voxel pipeline (terrain, objects, mining, carving, debris, fluids, and a voxelizer for any model), Gaussian splats on WebGPU with colliders, coastal and open-ocean water, batched lights with a point-light pool, ink-outline, posterize and colour-grade post effects, stylized skies and foliage, and automatic quality tuning from a GPU probe and frame timing.</li>
+    <li><b>Ready-made mechanics:</b> shooter, first-person weapons, melee combat, platformer, driving, racing, boat racing, sailing, skiing and snowboarding, soccer, tower defense and 2D physics.</li>
+    <li><b>Systems:</b> NPCs with navmesh, enemy populations and animals; vehicles with AI drivers; doors and keycards; moving platforms; collectibles; weather; a HUD themed as data; start screen; saves; achievements; ghost racing; video cutscenes; runtime LLM calls; microphone voice input.</li>
+    <li><b>Multiplayer:</b> a lobby with auto-join, room browser and waiting room; remote characters with animation and weapon sync; combat, NPC and world sync; automatic host migration and reconnection; shared persistent state; spectators. It runs over Bitmagic's relay, which forwards messages without reading them, with one player's game acting as host.</li>
+    <li><b>Generation (sparks):</b> characters (plus a free ready-made library), props, models, vehicles, skyboxes, sound, music, speech, video, cover art, trailers, and whole levels from a prompt (<code>bitmagic forge</code>).</li>
+    <li><b>Testing and shipping:</b> <code>verify</code> boots the game in a real browser and reports what broke; <code>judge</code> grades a screenshot with a vision model; publishing goes to bitmagic.ai, Poki, Steam, iOS or GitHub Pages, and <code>build --single-file</code> makes an offline HTML file.</li>
+  </ul>
+</section>
+<section id="worked">
+  <h2>What worked</h2>
+  <ul class="plain">
+    <li><b>Setup:</b> <code>self-update</code> moved the CLI from 0.1.61 to 0.1.92 in one step, and <code>whoami --json</code> gave a clean signed-in and Pro check for an agent to branch on.</li>
+    <li><b>Agent docs:</b> about 1 MB of engine docs written for agents, with a routing playbook per mechanic, made the capability survey fast.</li>
+  </ul>
+</section>
+<section id="sparks">
+  <h2>Spark ledger</h2>
+  <p>Every paid job, as it happens: what it made, its cost in sparks, how long it took and whether its output was kept.</p>
+  <div class="table-scroll"><table><thead><tr><th>When</th><th>Command</th><th>What it made</th><th>Sparks</th><th>Time</th><th>Kept?</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>Nothing spent yet</td><td>0</td><td>—</td><td>—</td></tr></tbody></table></div>
+</section>
+<section id="changelog">
+  <h2>Changelog</h2>
+  <ul class="changelog">
+    <li><b>27 Nov 2026 (first edition, pre-jam):</b> B1–B2 from the pre-jam evaluation; the evaluation, What worked and Spark ledger sections added.</li>
+  </ul>
+</section>
+<footer class="mono">Compiled by Claude (Opus 5.5), the agent driving the build, from the CLI output, the engine source and docs, and the creator's playtests. Entries are written as things happen, not reconstructed afterwards.</footer>
+</div>
+<script>
+/* Breakage index: sort by # or severity, filter by severity. Only touches the index table;
+   without JavaScript the table stays in ID order with every row shown. */
+(function () {
+  var sec = document.getElementById("index");
+  if (!sec) return;
+  var tools = sec.querySelector(".idx-tools"), tbody = sec.querySelector("tbody");
+  var rows = [].slice.call(tbody.rows), chips = [].slice.call(tools.querySelectorAll(".chip"));
+  var count = tools.querySelector(".idx-count"), heads = sec.querySelectorAll("thead th");
+  var state = { key: "n", dir: 1, sevs: {} };  // dir 1: N1 first, or Critical first
+
+  var sorts = [[heads[0], "n", "Sort by number"], [heads[1], "rank", "Sort by severity"]].map(function (s) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "sort";
+    b.title = s[2];
+    b.innerHTML = s[0].innerHTML + '<span class="arr" aria-hidden="true"></span>';
+    s[0].textContent = "";
+    s[0].appendChild(b);
+    b.addEventListener("click", function () {
+      state.dir = state.key === s[1] ? -state.dir : 1;
+      state.key = s[1];
+      apply();
+    });
+    return { th: s[0], key: s[1], arr: b.lastChild };
+  });
+
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      var s = c.dataset.sev;
+      if (!s) state.sevs = {};
+      else if (state.sevs[s]) delete state.sevs[s];
+      else state.sevs[s] = true;
+      apply();
+    });
+  });
+
+  function apply() {
+    var k = state.key, any = Object.keys(state.sevs).length > 0, shown = 0;
+    rows.sort(function (a, b) {
+      return (a.dataset[k] - b.dataset[k]) * state.dir || a.dataset.n - b.dataset.n;
+    });
+    rows.forEach(function (r) {
+      r.hidden = any && !state.sevs[r.dataset.sev];
+      if (!r.hidden) shown++;
+      tbody.appendChild(r);
+    });
+    chips.forEach(function (c) {
+      c.setAttribute("aria-pressed", c.dataset.sev ? !!state.sevs[c.dataset.sev] : !any);
+    });
+    sorts.forEach(function (s) {
+      var on = s.key === k;
+      if (on) s.th.setAttribute("aria-sort", state.dir === 1 ? (k === "n" ? "ascending" : "descending") : (k === "n" ? "descending" : "ascending"));
+      else s.th.removeAttribute("aria-sort");
+      s.arr.textContent = !on ? "↕" : (k === "n") === (state.dir === 1) ? "↑" : "↓";
+    });
+    count.textContent = any ? "Showing " + shown + " of " + rows.length : rows.length + " breakages";
+  }
+
+  tools.hidden = false;
+  apply();
+})();
+</script>
+</body></html>
