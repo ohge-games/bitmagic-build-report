@@ -156,7 +156,7 @@ th[aria-sort] button.sort .arr { opacity: 1; }
 </head><body>
 <div class="wrap">
 <header>
-  <div class="eyebrow">First edition (pre-jam) · A Slapjam 3 entry built entirely with the Bitmagic GDK, driven by Claude Code, as a test of whether Bitmagic Pro is worth keeping · last updated 27 Nov 2026 · 2 breakages (2 low)</div>
+  <div class="eyebrow">Second edition (pre-jam pre-flight) · A Slapjam 3 entry built entirely with the Bitmagic GDK, driven by Claude Code, as a test of whether Bitmagic Pro is worth keeping · last updated 28 Nov 2026 · 4 breakages (2 medium · 2 low)</div>
   
   <h1>Building a jam game with the Bitmagic GDK: what worked, what broke, what it cost</h1>
   <p class="lede">A log of building one game, start to finish, with the Bitmagic GDK. The brief is to push the platform as hard as it will go: forged levels, generated characters, props, vehicles, skyboxes, music, cover art and trailer, the engine's strongest graphics features, and as many of its ready-made systems as the jam theme allows. The creator has made comparable games in plain three.js, Unity and other AI builders, so each entry is judged against doing the same work without Bitmagic. Problems use the 5W format (Who / What / When / Where / Why, then impact, mitigation and suggested fix), with IDs B1, B2… Things that worked, and what every paid job cost, are logged in their own sections below the cards.</p>
@@ -172,16 +172,18 @@ th[aria-sort] button.sort .arr { opacity: 1; }
 <section id="state">
   <h2>Current state</h2>
   <ul class="plain">
-    <li><b>Pre-jam (27 Nov).</b> The CLI is installed, signed in and updated; Pro is active. The engine bundle and its agent docs (about 1 MB across 120 files) have been read. No game exists yet: the project is scaffolded once the Slapjam 3 theme is announced on 28 Nov.</li>
-    <li><b>Critical test, planned:</b> whether the engine's client-side multiplayer (lobby, remote characters, interpolation, world sync) can run against the creator's own Cloudflare Durable Object instead of Bitmagic's relay, for server-side persistence and for builds hosted off bitmagic.ai.</li>
-    <li><b>Next:</b> the theme, <code>bitmagic init</code>, the dev view, and the first forged level.</li>
+    <li><b>Pre-flight done (28 Nov, before the theme).</b> A throwaway game (<code>standard-3d</code> template, <code>primaryPlatform: mobile</code>, <code>mobileOrientation: portrait</code>) passed <code>bitmagic verify --platform mobile</code>, and its <code>build --single-file</code> output ran in a 375×812 phone viewport from a plain static server: start card, Play, joystick, jump button, 60 fps on the host. No sparks spent.</li>
+    <li><b>Slapjam 3 rules read:</b> a mobile-portrait HTML5 game on itch.io, 48 hours (15:00 UTC 28 Nov to 15:00 UTC 30 Nov), judged on Fun, Visual Appeal and Theme Following. Any AI tools and any HTML5 engine are allowed, so a Bitmagic entry qualifies.</li>
+    <li><b>Critical test, planned:</b> the engine's client-side multiplayer against the creator's own Cloudflare Durable Object.</li>
+    <li><b>Next:</b> the theme, then <code>bitmagic init</code> for the real entry.</li>
   </ul>
 </section>
 <section id="index">
   <h2>Breakage index</h2>
   <div class="idx-tools" hidden>
     <div class="idx-filter" role="group" aria-label="Filter by severity">
-      <button type="button" class="chip" data-sev="" aria-pressed="true">All <b>2</b></button>
+      <button type="button" class="chip" data-sev="" aria-pressed="true">All <b>4</b></button>
+      <button type="button" class="chip" data-sev="med" aria-pressed="false">Medium <b>2</b></button>
       <button type="button" class="chip" data-sev="low" aria-pressed="false">Low <b>2</b></button>
     </div>
     <span class="idx-count mono" aria-live="polite"></span>
@@ -191,6 +193,8 @@ th[aria-sort] button.sort .arr { opacity: 1; }
     <tbody>
         <tr data-n="1" data-sev="low" data-rank="3"><td class="mono">B1</td><td><span class="sev low">Low</span></td><td><a href="#b1">The engine docs can only be read after <code>bitmagic init</code> has created a game on the account</a></td><td>Open</td></tr>
         <tr data-n="2" data-sev="low" data-rank="3"><td class="mono">B2</td><td><span class="sev low">Low</span></td><td><a href="#b2">The CLI never shows the purchased spark balance</a></td><td>Open</td></tr>
+        <tr data-n="3" data-sev="med" data-rank="2"><td class="mono">B3</td><td><span class="sev med">Medium</span></td><td><a href="#b3"><code>bitmagic init</code> leaves the project without dependencies under pnpm 11</a></td><td>Open</td></tr>
+        <tr data-n="4" data-sev="med" data-rank="2"><td class="mono">B4</td><td><span class="sev med">Medium</span></td><td><a href="#b4"><code>build --single-file</code> still loads every template asset from bitmagic.ai at runtime</a></td><td>Open</td></tr>
     </tbody></table></div>
 </section>
 <section id="cards">
@@ -223,6 +227,36 @@ th[aria-sort] button.sort .arr { opacity: 1; }
       <div><h4>Suggested fix</h4><p>Add the balance to <code>allowance</code> and <code>usage</code>, and as a field in <code>allowance --json</code>.</p></div>
     </div>
   </article>
+  <article class="record med" id="b3">
+    <div class="rec-head"><span class="rec-id">B3</span><h3><code>bitmagic init</code> leaves the project without dependencies under pnpm 11</h3><span class="sev med">Medium</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator, or their agent, on a current pnpm.</dd>
+      <dt>What</dt><dd><code>init</code> scaffolded the game, then <code>pnpm install</code> failed with <code>ERR_PNPM_IGNORED_BUILDS</code> (esbuild's build script). The template's <code>package.json</code> lists esbuild under <code>pnpm.ignoredBuiltDependencies</code>, but pnpm 11.25 wrote <code>allowBuilds: esbuild: set this to true or false</code> into <code>pnpm-workspace.yaml</code> and refused to finish. <code>init</code> reported it as a warning ("only its dependencies are missing"), so a hurried agent can carry on into <code>dev</code> with no <code>node_modules</code>.</dd>
+      <dt>When</dt><dd>28 Nov 2026, pre-flight; first command of the session.</dd>
+      <dt>Where</dt><dd><code>bitmagic init</code> (CLI 0.1.92), pnpm 11.25.0, Windows 11.</dd>
+      <dt>Why</dt><dd>pnpm 11 makes an undecided build script an error; the template only states the older ignore list.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>Two minutes here. For a newcomer, a project that will not run, with a fix (<code>pnpm approve-builds</code>) that is interactive and cannot be run by an agent.</p></div>
+      <div><h4>Mitigation</h4><p>Set <code>esbuild: false</code> under <code>allowBuilds</code> in <code>pnpm-workspace.yaml</code>, then <code>pnpm install</code>: it finished in under a second.</p></div>
+      <div><h4>Suggested fix</h4><p>Ship <code>pnpm-workspace.yaml</code> with <code>allowBuilds: { esbuild: false }</code> (or true) in the templates, and make a failed install a non-zero exit from <code>init</code>.</p></div>
+    </div>
+  </article>
+  <article class="record med" id="b4">
+    <div class="rec-head"><span class="rec-id">B4</span><h3><code>build --single-file</code> still loads every template asset from bitmagic.ai at runtime</h3><span class="sev med">Medium</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator shipping to itch.io or any host other than bitmagic.ai, where the build has to keep working for a judging period.</dd>
+      <dt>What</dt><dd>The help text says <code>--single-file</code> inlines "three.js, Rapier and the other CDN packages ... so it runs with no network". The 8.0 MB file does inline the code, but the running game fetched 15 assets from <code>bitmagic.ai/external-assets/</code> (start-screen image, block texture, skybox, six voxel props, the base character and five animation GLBs), plus Google Fonts. Offline it would not run as built.</dd>
+      <dt>When</dt><dd>28 Nov 2026, pre-flight.</dd>
+      <dt>Where</dt><dd><code>bitmagic build --single-file</code>; asset URLs in <code>src/work/world.json</code> and the engine's defaults.</dd>
+      <dt>Why</dt><dd>Only npm packages are inlined; asset URLs are left as they are.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>For a jam the build works (bitmagic.ai sends <code>Access-Control-Allow-Origin: *</code> with year-long caching), but the entry depends on Bitmagic's hosting through the rating period and after, and it is not clear whether generated assets stay served if the subscription ends.</p></div>
+      <div><h4>Mitigation</h4><p>Accept the dependency for the jam; for a self-contained build, copy the assets into the bundle and rewrite the URLs by hand.</p></div>
+      <div><h4>Suggested fix</h4><p>A <code>--bundle-assets</code> option (or make <code>--single-file</code> do it) that downloads every referenced asset into the build, and a clear note in <code>build --help</code> about which hosts the output still calls.</p></div>
+    </div>
+  </article>
 </section>
 <section id="evaluation">
   <h2>Pre-jam evaluation</h2>
@@ -241,6 +275,10 @@ th[aria-sort] button.sort .arr { opacity: 1; }
   <ul class="plain">
     <li><b>Setup:</b> <code>self-update</code> moved the CLI from 0.1.61 to 0.1.92 in one step, and <code>whoami --json</code> gave a clean signed-in and Pro check for an agent to branch on.</li>
     <li><b>Agent docs:</b> about 1 MB of engine docs written for agents, with a routing playbook per mechanic, made the capability survey fast.</li>
+    <li><b>Mobile verify:</b> <code>bitmagic verify --platform mobile</code> emulated an iPhone 14 in portrait (390×664, DPR 3), booted on WebGPU, counted the touch controls (1 joystick, 6 buttons) and left a phone screenshot, in 2 min 20 s, with no failures and no warnings.</li>
+    <li><b>Portrait is two settings:</b> <code>"primaryPlatform": "mobile"</code> in <code>game.json</code> and <code>"mobileOrientation": "portrait"</code> in <code>world.json</code>; the touch joystick and buttons came for free.</li>
+    <li><b>Licence notice in every build:</b> the single-file build already carries "Copyright Bitmagic Oy (<a href="https://bitmagic.ai">https://bitmagic.ai</a>)", so an itch.io upload needs no manual notice.</li>
+    <li><b>The single-file build ran from a plain static server</b> in a phone viewport with no console errors: start card, Play, character, joystick, jump.</li>
   </ul>
 </section>
 <section id="sparks">
@@ -251,6 +289,7 @@ th[aria-sort] button.sort .arr { opacity: 1; }
 <section id="changelog">
   <h2>Changelog</h2>
   <ul class="changelog">
+    <li><b>28 Nov 2026 (second edition, pre-flight):</b> the portrait-mobile pre-flight on a throwaway game; B3–B4 added; four items added to What worked; Slapjam 3 rules in Current state.</li>
     <li><b>27 Nov 2026 (first edition, pre-jam):</b> B1–B2 from the pre-jam evaluation; the evaluation, What worked and Spark ledger sections added.</li>
   </ul>
 </section>
