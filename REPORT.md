@@ -249,16 +249,18 @@ What the engine offers on paper, read from the engine source and docs before bui
 - **`--single-file` builds of 7.7–8.3 MB** ran on itch's iframe on desktop and iPhone across ten builds.
 
 ## Spark ledger {#sparks}
-Every paid job, as it happens: what it made, its cost in sparks, how long it took and whether its output was kept.
+Every paid job: what it made, its cost in sparks, how long it took and whether its output was kept. The creator's account shows **365 sparks for the whole game**. The rows we recorded add up to 288, so the four music loops, the cover, the skybox and the two textures came to 77 between them.
 
 | When | Command | What it made | Sparks | Time | Kept? |
 |---|---|---|---|---|---|
-| 28 Nov | `cover` | Start-screen cover (later replaced on itch by gameplay frames) | not recorded | — | Yes (in game) |
-| 28 Nov | `generate skybox` | Night sky over a cloud sea | not recorded | — | Yes |
-| 28 Nov | `generate block-type` × 2 | Carved-stone texture (first take painted a scene, B14) | not recorded | — | 1 of 2 |
+| 28 Nov | `cover` | Start-screen cover (later replaced on itch by gameplay frames) | in the 77 below | — | Yes (in game) |
+| 28 Nov | `generate skybox` | Night sky over a cloud sea | in the 77 below | — | Yes |
+| 28 Nov | `generate block-type` × 2 | Carved-stone texture (first take painted a scene, B14) | in the 77 below | — | 1 of 2 |
 | 29 Nov | `generate image` × 20 | Comic panels between levels | 60 | — | 19 of 20 |
-| 29 Nov | `generate music` × 4 | 60 s loops: temple, chase, Vance, ending | about 60 (estimate) | — | Yes |
+| 29 Nov | `generate music` × 4 | 60 s loops: temple, chase, Vance, ending | in the 77 below | — | Yes |
 | 29 Nov | `generate sound` × 19 | Tug strains, impacts, crumbles, splats, metal, the hero's engine | 228 | ~45 min | Yes (listen pass pending) |
+| 28–29 Nov | cover, skybox, textures and music together | Not broken out per job | 77 | — | — |
+| **Total** | | | **365** | | |
 
 ## Working with Bitmagic from Claude Code {#claude-code}
 Recommendations from the agent's side, beyond the cards above. The CLI and docs are written for agents, and it showed: most of the jam ran without the creator touching a terminal. These would close the rest of the gap.
@@ -272,6 +274,7 @@ Recommendations from the agent's side, beyond the cards above. The CLI and docs 
 - **Say what the warm-up covers** (B7) in the mobile docs. That was the one problem the headless tests could not see.
 
 ## Changelog
+- **30 Nov 2026:** spark ledger total, 365 from the creator's account.
 - **30 Nov 2026 (third edition, the jam build):** Collapse shipped. Added B5–B14, a section on working from Claude Code, the jam's wins and the spark ledger. Updated B2 and B4. Replaced Current state.
 - **28 Nov 2026 (second edition, pre-flight):** the portrait-mobile pre-flight on a throwaway game; B3–B4 added; four items added to What worked; Slapjam 3 rules in Current state.
 - **27 Nov 2026 (first edition, pre-jam):** B1–B2 from the pre-jam evaluation; the evaluation, What worked and Spark ledger sections added.

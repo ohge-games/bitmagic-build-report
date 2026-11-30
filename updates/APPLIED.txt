@@ -1,2 +1,3 @@
 2026-11-28-portrait-preflight.md
 2026-11-30-jam-build.md
+2026-11-30-spark-total.md
