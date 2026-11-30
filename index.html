@@ -156,7 +156,7 @@ th[aria-sort] button.sort .arr { opacity: 1; }
 </head><body>
 <div class="wrap">
 <header>
-  <div class="eyebrow">Second edition (pre-jam pre-flight) · A Slapjam 3 entry built entirely with the Bitmagic GDK, driven by Claude Code, as a test of whether Bitmagic Pro is worth keeping · last updated 28 Nov 2026 · 4 breakages (2 medium · 2 low)</div>
+  <div class="eyebrow">Third edition (the jam build) · A Slapjam 3 entry built entirely with the Bitmagic GDK, driven by Claude Code, as a test of whether Bitmagic Pro is worth keeping · last updated 30 Nov 2026 · 14 breakages (1 high · 6 medium · 7 low)</div>
   
   <h1>Building a jam game with the Bitmagic GDK: what worked, what broke, what it cost</h1>
   <p class="lede">A log of building one game, start to finish, with the Bitmagic GDK. The brief is to push the platform as hard as it will go: forged levels, generated characters, props, vehicles, skyboxes, music, cover art and trailer, the engine's strongest graphics features, and as many of its ready-made systems as the jam theme allows. The creator has made comparable games in plain three.js, Unity and other AI builders, so each entry is judged against doing the same work without Bitmagic. Problems use the 5W format (Who / What / When / Where / Why, then impact, mitigation and suggested fix), with IDs B1, B2… Things that worked, and what every paid job cost, are logged in their own sections below the cards.</p>
@@ -172,19 +172,21 @@ th[aria-sort] button.sort .arr { opacity: 1; }
 <section id="state">
   <h2>Current state</h2>
   <ul class="plain">
-    <li><b>Pre-flight done (28 Nov, before the theme).</b> A throwaway game (<code>standard-3d</code> template, <code>primaryPlatform: mobile</code>, <code>mobileOrientation: portrait</code>) passed <code>bitmagic verify --platform mobile</code>, and its <code>build --single-file</code> output ran in a 375×812 phone viewport from a plain static server: start card, Play, joystick, jump button, 60 fps on the host. No sparks spent.</li>
-    <li><b>Slapjam 3 rules read:</b> a mobile-portrait HTML5 game on itch.io, 48 hours (15:00 UTC 28 Nov to 15:00 UTC 30 Nov), judged on Fun, Visual Appeal and Theme Following. Any AI tools and any HTML5 engine are allowed, so a Bitmagic entry qualifies.</li>
-    <li><b>Critical test, planned:</b> the engine's client-side multiplayer against the creator's own Cloudflare Durable Object.</li>
-    <li><b>Next:</b> the theme, then <code>bitmagic init</code> for the real entry.</li>
+    <li><b>Collapse shipped for Slapjam 3 (30 Nov).</b> It is a one-button cinematic escape in ten levels: you press on a closing ring, and a miss plays the death and then rewinds to the last success. It was built inside the 48-hour jam with the Bitmagic GDK (CLI 0.1.92, engine 3.1355), driven by Claude Code. Every build was a <code>bitmagic build --single-file</code> (7.7–8.3 MB) pushed to itch.io with butler; <code>bitmagic publish</code> was never used. The itch page is filled and awaits the creator's publish and submit.</li>
+    <li><b>Bitmagic was used for:</b><ul class="plain"><li>Generation: the skybox, a block texture, 20 comic panels, four music loops and 19 sound effects.</li><li>Tooling: the asset CDN, <code>sfx pull</code>, <code>assets add</code>, <code>check</code> and <code>verify --platform mobile</code> on every build.</li><li>Engine systems: the voxel renderer, lighting config, quality tiers, block characters, the ragdoll, particle fire and the light manager.</li></ul></li>
+    <li><b>Not used, by choice:</b><ul class="plain"><li><code>forge</code>: the route needs exact geometry for the rewind timing.</li><li>Vehicles: scripted timing.</li><li>Highres characters: the ragdoll and shackles hang off the block body.</li><li>The engine's audio calls: no reverse.</li><li>Multiplayer: a one-button single-player game.</li></ul></li>
+    <li><b>The multiplayer test against our own Cloudflare Durable Object did not happen</b>, because the jam's theme gave a single-player game. It is still the open question for keeping Pro.</li>
+    <li><b>Biggest open item:</b> B5. There are no published terms for generated assets, so the music, sounds, skybox and textures shipped on the creator's own call.</li>
   </ul>
 </section>
 <section id="index">
   <h2>Breakage index</h2>
   <div class="idx-tools" hidden>
     <div class="idx-filter" role="group" aria-label="Filter by severity">
-      <button type="button" class="chip" data-sev="" aria-pressed="true">All <b>4</b></button>
-      <button type="button" class="chip" data-sev="med" aria-pressed="false">Medium <b>2</b></button>
-      <button type="button" class="chip" data-sev="low" aria-pressed="false">Low <b>2</b></button>
+      <button type="button" class="chip" data-sev="" aria-pressed="true">All <b>14</b></button>
+      <button type="button" class="chip" data-sev="high" aria-pressed="false">High <b>1</b></button>
+      <button type="button" class="chip" data-sev="med" aria-pressed="false">Medium <b>6</b></button>
+      <button type="button" class="chip" data-sev="low" aria-pressed="false">Low <b>7</b></button>
     </div>
     <span class="idx-count mono" aria-live="polite"></span>
   </div>
@@ -194,7 +196,17 @@ th[aria-sort] button.sort .arr { opacity: 1; }
         <tr data-n="1" data-sev="low" data-rank="3"><td class="mono">B1</td><td><span class="sev low">Low</span></td><td><a href="#b1">The engine docs can only be read after <code>bitmagic init</code> has created a game on the account</a></td><td>Open</td></tr>
         <tr data-n="2" data-sev="low" data-rank="3"><td class="mono">B2</td><td><span class="sev low">Low</span></td><td><a href="#b2">The CLI never shows the purchased spark balance</a></td><td>Open</td></tr>
         <tr data-n="3" data-sev="med" data-rank="2"><td class="mono">B3</td><td><span class="sev med">Medium</span></td><td><a href="#b3"><code>bitmagic init</code> leaves the project without dependencies under pnpm 11</a></td><td>Open</td></tr>
-        <tr data-n="4" data-sev="med" data-rank="2"><td class="mono">B4</td><td><span class="sev med">Medium</span></td><td><a href="#b4"><code>build --single-file</code> still loads every template asset from bitmagic.ai at runtime</a></td><td>Open</td></tr>
+        <tr data-n="4" data-sev="med" data-rank="2"><td class="mono">B4</td><td><span class="sev med">Medium</span></td><td><a href="#b4"><code>build --single-file</code> still loads every template asset from bitmagic.ai at runtime</a></td><td>Confirmed in the shipped game</td></tr>
+        <tr data-n="5" data-sev="high" data-rank="1"><td class="mono">B5</td><td><span class="sev high">High</span></td><td><a href="#b5">No published terms say who owns generated assets or whether they can be sold</a></td><td>Open</td></tr>
+        <tr data-n="6" data-sev="med" data-rank="2"><td class="mono">B6</td><td><span class="sev med">Medium</span></td><td><a href="#b6">Headless test runs on Windows trap the owner's mouse in a phone-sized box</a></td><td>Worked around</td></tr>
+        <tr data-n="7" data-sev="med" data-rank="2"><td class="mono">B7</td><td><span class="sev med">Medium</span></td><td><a href="#b7">On a phone, the engine's warm-up compiles only what is in view, so the first visit stalls</a></td><td>Worked around</td></tr>
+        <tr data-n="8" data-sev="med" data-rank="2"><td class="mono">B8</td><td><span class="sev med">Medium</span></td><td><a href="#b8">The auto quality tuner rebuilds materials mid-run, and pinning a tier only applies on the next load</a></td><td>Worked around</td></tr>
+        <tr data-n="9" data-sev="med" data-rank="2"><td class="mono">B9</td><td><span class="sev med">Medium</span></td><td><a href="#b9">Pose-layer rotations on a block character silently do nothing for the head, upper arms and hip roll</a></td><td>Worked around</td></tr>
+        <tr data-n="10" data-sev="low" data-rank="3"><td class="mono">B10</td><td><span class="sev low">Low</span></td><td><a href="#b10">The engine adds its own sun and environment light, invisible from game code</a></td><td>Worked around</td></tr>
+        <tr data-n="11" data-sev="low" data-rank="3"><td class="mono">B11</td><td><span class="sev low">Low</span></td><td><a href="#b11"><code>playCustomAnimation</code> silently does nothing for a clip missing from the preload list</a></td><td>Worked around</td></tr>
+        <tr data-n="12" data-sev="low" data-rank="3"><td class="mono">B12</td><td><span class="sev low">Low</span></td><td><a href="#b12">Engine audio cannot play backwards or seek</a></td><td>Worked around</td></tr>
+        <tr data-n="13" data-sev="low" data-rank="3"><td class="mono">B13</td><td><span class="sev low">Low</span></td><td><a href="#b13">Generated sound takes vary widely in loudness, and there is no batch of variants</a></td><td>Worked around</td></tr>
+        <tr data-n="14" data-sev="low" data-rank="3"><td class="mono">B14</td><td><span class="sev low">Low</span></td><td><a href="#b14">A texture generation with a scene-style prompt comes back as a painted scene, not a tileable swatch</a></td><td>Worked around</td></tr>
     </tbody></table></div>
 </section>
 <section id="cards">
@@ -226,6 +238,7 @@ th[aria-sort] button.sort .arr { opacity: 1; }
       <div><h4>Impact</h4><p>An agent cannot warn the creator that the balance is running low without them checking the website.</p></div>
       <div><h4>Suggested fix</h4><p>Add the balance to <code>allowance</code> and <code>usage</code>, and as a field in <code>allowance --json</code>.</p></div>
     </div>
+    <div class="update"><p><b>Update, 30 Nov (the jam build):</b> 19 sound generations at 12 sparks each (228) used up a 5-hour allowance window in about 45 minutes. The agent could see that the window was empty, but not how much of the purchased balance was left.</p></div>
   </article>
   <article class="record med" id="b3">
     <div class="rec-head"><span class="rec-id">B3</span><h3><code>bitmagic init</code> leaves the project without dependencies under pnpm 11</h3><span class="sev med">Medium</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
@@ -256,6 +269,150 @@ th[aria-sort] button.sort .arr { opacity: 1; }
       <div><h4>Mitigation</h4><p>Accept the dependency for the jam; for a self-contained build, copy the assets into the bundle and rewrite the URLs by hand.</p></div>
       <div><h4>Suggested fix</h4><p>A <code>--bundle-assets</code> option (or make <code>--single-file</code> do it) that downloads every referenced asset into the build, and a clear note in <code>build --help</code> about which hosts the output still calls.</p></div>
     </div>
+    <div class="update"><p><b>Update, 30 Nov (the jam build):</b> confirmed across ten itch builds. Every generated asset loads from the bitmagic.ai CDN at runtime: the skybox, the texture, 20 comic panels, the music and 40 uploaded or generated sounds. <code>Access-Control-Allow-Origin: *</code> made this work from itch's iframe with no changes. The entry still depends on that hosting through the rating period.</p></div>
+  </article>
+  <article class="record high" id="b5">
+    <div class="rec-head"><span class="rec-id">B5</span><h3>No published terms say who owns generated assets or whether they can be sold</h3><span class="sev high">High</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>Any creator shipping generated assets off bitmagic.ai: a jam entry, a commercial game, a store page that shows them.</dd>
+      <dt>What</dt><dd>bitmagic.ai has no terms page covering generated output (checked 29 Nov 2026). The home page says "Own your creations", which is marketing copy, not a licence. We could not tell whether generated music, sounds, skyboxes, textures and images are ours to use commercially, or whether they include third-party model output with its own terms.</dd>
+      <dt>When</dt><dd>28–29 Nov 2026, at each generation and again before the itch page.</dd>
+      <dt>Where</dt><dd><code>bitmagic generate music|sound|skybox|block-type|image</code>, <code>bitmagic cover</code>; bitmagic.ai.</dd>
+      <dt>Why</dt><dd>Not known.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>Our provenance check blocks any asset whose commercial use is <code>unclear</code>. That held the four music loops out of the first audio build. They, the 19 generated sounds, the skybox, the texture and the store screenshots that show them shipped only on the creator's explicit call. For a studio, this one gap decides whether generation is usable at all.</p></div>
+      <div><h4>Mitigation</h4><p>Shipped on the creator's call, with every generated asset flagged in our ledger so it can be pulled if the terms say no.</p></div>
+      <div><h4>Suggested fix</h4><p>Publish output terms: who owns the output, commercial use, attribution, what happens if the subscription ends, and which underlying models each generator uses. Link them from <code>bitmagic generate --help</code> and from each <code>--json</code> result (for example a <code>license</code> or <code>termsUrl</code> field).</p></div>
+    </div>
+  </article>
+  <article class="record med" id="b6">
+    <div class="rec-head"><span class="rec-id">B6</span><h3>Headless test runs on Windows trap the owner's mouse in a phone-sized box</h3><span class="sev med">Medium</span><span class="conf">Why: observed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator whose agent runs headless browser tests of the game on the same Windows desktop they are using.</dd>
+      <dt>What</dt><dd>While a headless Playwright run of the game played, the creator's real mouse could not leave a box at the top-left of the screen. The box was about the size of the test's phone viewport (432 × 768). Each run took minutes, and the agent ran many of them.</dd>
+      <dt>When</dt><dd>All through the jam. Reported on 29 Nov, when it was traced.</dd>
+      <dt>Where</dt><dd>The engine's pointer-lock request on play, in headless Chromium on Windows 11. Seen in our own test driver. <code>bitmagic verify</code> launches its own browser and may do the same for the length of a verify (not isolated).</dd>
+      <dt>Why</dt><dd>Headless Chromium on Windows backs pointer lock with a real hidden window at the screen origin, so the OS cursor clip lands on the owner's desktop.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>The owner cannot use their computer while the agent tests. It looks like a system fault, and it went unreported for a day.</p></div>
+      <div><h4>Mitigation</h4><p>Our driver stubs <code>Element.prototype.requestPointerLock</code> in an init script before the page loads.</p></div>
+      <div><h4>Suggested fix</h4><p>Skip pointer lock when <code>navigator.webdriver</code> is true, or under a <code>?nopointerlock</code> flag, and do the same in <code>verify</code>'s browser. A note in the testing docs would help agents that drive the game themselves.</p></div>
+    </div>
+  </article>
+  <article class="record med" id="b7">
+    <div class="rec-head"><span class="rec-id">B7</span><h3>On a phone, the engine's warm-up compiles only what is in view, so the first visit stalls</h3><span class="sev med">Medium</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>Any game whose first moments show a small part of the level before the camera opens up. Mobile players on a first visit.</dd>
+      <dt>What</dt><dd>The run waited for <code>onSceneWarmedUp</code>, yet an iPhone froze for about 9 s at the first wide shot. Later, on first visits, it dropped to 2–8 FPS each time a new stretch of the route came into view. A reload was smooth, because Safari had cached the shaders. Headless runs on a desktop GPU never showed it.</dd>
+      <dt>When</dt><dd>28 Nov 2026, the creator's phone recordings.</dd>
+      <dt>Where</dt><dd>The engine's warm-up on mobile, and <code>engine.warmUpScene</code>.</dd>
+      <dt>Why</dt><dd>On mobile the warm-up is light and does not uncull the scene, so it compiles only what its one view sees.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>The first impression on a phone is the worst one: judges play once, cold.</p></div>
+      <div><h4>Mitigation</h4><p>After the engine's warm-up (not before: a second call before it only added a stall), we run our own tour behind the start card. The camera and the shadow-casting light visit every 10 m of the route (57 views), and every light, fire and effect is drawn once. That takes about 2 s headless and 4–5 s on a phone, and removed the stalls.</p></div>
+      <div><h4>Suggested fix</h4><p>A warm-up option that unculls the scene, or one that takes a list of camera views or bounds. Document in <code>performance-best-practices.md</code> that the mobile warm-up covers only the view it renders.</p></div>
+    </div>
+  </article>
+  <article class="record med" id="b8">
+    <div class="rec-head"><span class="rec-id">B8</span><h3>The auto quality tuner rebuilds materials mid-run, and pinning a tier only applies on the next load</h3><span class="sev med">Medium</span><span class="conf">Why: observed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A game with a fixed-timing sequence (a cinematic, a rhythm section, a race start) on a device where the frame rate dips.</dd>
+      <dt>What</dt><dd>On auto, the engine dropped a tier (up to twice a session) when frames ran slow. A tier change rebuilds materials, so the stall landed at the busiest moment. <code>setQualityPreference</code> turns the tuner off, but only from the next load, so a first visit still had it on. Headless, it dropped from ultra to high during the first run.</dd>
+      <dt>When</dt><dd>28 Nov 2026.</dd>
+      <dt>Where</dt><dd>The engine's quality tuner, <code>setQualityPreference</code>, <code>adoptDeviceQualityTier</code>.</dd>
+      <dt>Why</dt><dd>By design as far as we can tell. The timing of a preference change is not documented.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>Lag at the first traps on the phone, which we first blamed on the warm-up (B7).</p></div>
+      <div><h4>Mitigation</h4><p><code>adoptDeviceQualityTier(tier, 'pinned')</code> at load, plus our own one-time tier climb behind the start card.</p></div>
+      <div><h4>Suggested fix</h4><p>Let <code>setQualityPreference</code> take effect at once, or document <code>adoptDeviceQualityTier(…, 'pinned')</code> as the way to stop the tuner for this session. Add a hook (or a "not during" flag) so a game can defer tier changes until a safe moment.</p></div>
+    </div>
+  </article>
+  <article class="record med" id="b9">
+    <div class="rec-head"><span class="rec-id">B9</span><h3>Pose-layer rotations on a block character silently do nothing for the head, upper arms and hip roll</h3><span class="sev med">Medium</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A game that poses the player character procedurally: struggles, aiming, lying down, looking around.</dd>
+      <dt>What</dt><dd>Four things in the procedural pose layer did not behave as a skeleton would:<ul class="plain"><li>The <code>THREE.Bone</code> objects under the character stay in the rest pose, so axes read from them are wrong for limbs, which sit far from rest.</li><li>Rotating the <code>head</code> bone moves nothing: the head part follows the torso.</li><li>Only the Hips pitch shows. Yaw and roll do nothing, so he could not roll onto his side.</li><li>The upper arms are overwritten by the animation after the pose layer runs, so he could not aim a gun.</li></ul> None of these raise an error.</dd>
+      <dt>When</dt><dd>28–29 Nov 2026.</dd>
+      <dt>Where</dt><dd>The block character's animation controller and <code>BlockPoseSolver</code>. The head only offers <code>setHeadWorldYaw</code>, with no pitch.</dd>
+      <dt>Why</dt><dd>The block body is posed from the controller's internal pose, not from the bones.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>About 3–4 hours across the four cases, each found by filming test poses.</p></div>
+      <div><h4>Mitigation</h4><p>We rotate limbs about their own axes (measured on camera). The head part gets its own rotation after the solve. For the hip roll, the body roots turn in world space about the feet and are restored before the next solve. For aiming, the engine's <code>mGenAimPistol01</code> clip plays, with our recoil on the forearm only.</p></div>
+      <div><h4>Suggested fix</h4><p>Document in <code>character-system.md</code> which joints the block pose layer honours, and in which frame. Better still, make the head, upper arms and full hip rotation honour it. Warn in dev when a layer writes a joint the solver ignores.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b10">
+    <div class="rec-head"><span class="rec-id">B10</span><h3>The engine adds its own sun and environment light, invisible from game code</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator going for a dark or night look.</dd>
+      <dt>What</dt><dd>Turning off our own hemisphere light, moon light and torches barely darkened the scene. The engine adds a warm directional sun (about 5.8 intensity) and lights everything from the environment map at full strength. Neither appears in game code. We found them by listing the scene's lights in the live page.</dd>
+      <dt>When</dt><dd>28 Nov 2026.</dd>
+      <dt>Where</dt><dd>The engine's default lighting; <code>worldProfileData.lightingConfig</code> in <code>world.json</code>.</dd>
+      <dt>Why</dt><dd>By design; the lighting config is the control.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Impact</h4><p>About an hour.</p></div>
+      <div><h4>Mitigation</h4><p><code>lightingConfig</code> with the <code>moonlit-street</code> preset, <code>sunIntensity</code> 0.12, <code>environmentIntensity</code> 0.12 and <code>ambientFloor</code> 0.03.</p></div>
+      <div><h4>Suggested fix</h4><p>Start the lighting doc with "the engine adds a sun and an environment light; dim them in <code>lightingConfig</code>". Log in dev that they exist when a game adds its own lights.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b11">
+    <div class="rec-head"><span class="rec-id">B11</span><h3><code>playCustomAnimation</code> silently does nothing for a clip missing from the preload list</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A game playing one of the engine's library clips by name.</dd>
+      <dt>What</dt><dd><code>playCustomAnimation('mGenAimPistol01')</code> did nothing, with no warning, until the clip was added to the preload list.</dd>
+      <dt>When</dt><dd>29 Nov 2026.</dd>
+      <dt>Where</dt><dd>The animation controller.</dd>
+      <dt>Why</dt><dd>The clip is looked up among the loaded clips only.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Suggested fix</h4><p>Warn in dev (or load on demand) when the named clip is not loaded.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b12">
+    <div class="rec-head"><span class="rec-id">B12</span><h3>Engine audio cannot play backwards or seek</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>Any game with rewind, replay or scrubbing: the core mechanic here.</dd>
+      <dt>What</dt><dd><code>playSound</code> and <code>playMusic</code> have no reverse, rate or seek controls, so the rewind could not play its sounds backwards in step with the picture.</dd>
+      <dt>When</dt><dd>29 Nov 2026.</dd>
+      <dt>Where</dt><dd>The engine's audio API.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Mitigation</h4><p>Our own Web Audio player on the engine's audio context. It keeps a history of every voice; on a death the tape stops and the last stretch plays reversed, then the music resumes where it was. It uses MP3s uploaded with <code>bitmagic assets add</code>.</p></div>
+      <div><h4>Suggested fix</h4><p>Expose playback rate, start offset and a reversed buffer on the engine's sound handle.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b13">
+    <div class="rec-head"><span class="rec-id">B13</span><h3>Generated sound takes vary widely in loudness, and there is no batch of variants</h3><span class="sev low">Low</span><span class="conf">Why: confirmed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator generating round-robin variants so a repeated sound does not repeat exactly.</dd>
+      <dt>What</dt><dd>19 <code>bitmagic generate sound</code> takes (12 sparks each) came back at very different levels. Three needed a 5–14 dB boost to match the rest and may hiss. Variants of one sound needed separate calls with reworded prompts.</dd>
+      <dt>When</dt><dd>29 Nov 2026.</dd>
+      <dt>Where</dt><dd><code>bitmagic generate sound</code>.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Mitigation</h4><p>Our own encoder levels every take to the same loudness before upload.</p></div>
+      <div><h4>Suggested fix</h4><p>Normalise generated sound to a stated loudness (or add <code>--normalize</code>). Add <code>--variants N</code>, which returns N takes of one prompt as a pool.</p></div>
+    </div>
+  </article>
+  <article class="record low" id="b14">
+    <div class="rec-head"><span class="rec-id">B14</span><h3>A texture generation with a scene-style prompt comes back as a painted scene, not a tileable swatch</h3><span class="sev low">Low</span><span class="conf">Why: observed</span><a class="back" href="#index">↑ index</a></div>
+    <dl class="w5">
+      <dt>Who</dt><dd>A creator, or their agent, who leads every prompt with the game's style line.</dd>
+      <dt>What</dt><dd>With our style line first ("an ancient sky temple … above a sea of moonlit clouds…"), a "seamless texture" came back as a picture of a temple with a sky. The second try led with the format and dropped the style line, and was kept.</dd>
+      <dt>When</dt><dd>28 Nov 2026.</dd>
+      <dt>Where</dt><dd><code>bitmagic generate block-type</code>.</dd>
+      <dt>Why</dt><dd>The model followed the scene description over the texture words that came after it.</dd>
+    </dl>
+    <div class="extra">
+      <div><h4>Cost</h4><p>One wasted generation.</p></div>
+      <div><h4>Suggested fix</h4><p>Have <code>block-type</code> add its own tileable, top-down framing ahead of the user's prompt, and say in its help that scene words in the prompt win.</p></div>
+    </div>
   </article>
 </section>
 <section id="evaluation">
@@ -279,16 +436,39 @@ th[aria-sort] button.sort .arr { opacity: 1; }
     <li><b>Portrait is two settings:</b> <code>"primaryPlatform": "mobile"</code> in <code>game.json</code> and <code>"mobileOrientation": "portrait"</code> in <code>world.json</code>; the touch joystick and buttons came for free.</li>
     <li><b>Licence notice in every build:</b> the single-file build already carries "Copyright Bitmagic Oy (<a href="https://bitmagic.ai">https://bitmagic.ai</a>)", so an itch.io upload needs no manual notice.</li>
     <li><b>The single-file build ran from a plain static server</b> in a phone viewport with no console errors: start card, Play, character, joystick, jump.</li>
+    <li><b>Agent docs during the build:</b> the <code>engine-api/</code> digest answered most "does this exist" questions in one grep. <code>check</code> was fast enough to run after every edit.</li>
+    <li><b>Comic panels:</b> 20 <code>generate image</code> panels at 3 sparks each. 19 were kept on the first take, and the characters stayed on-model across pages (one rejected for drawing the hero twice).</li>
+    <li><b>The painted skybox and the carved-stone texture</b> turned the look round in one pass. The creator saw almost no difference between graphics tiers until they went in.</li>
+    <li><b>Lighting as data:</b> once found (B10), <code>lightingConfig</code> gave a convincing night in four numbers.</li>
+    <li><b>The library and uploads:</b> <code>sfx pull</code> brought in 42 library sounds with their provenance rows written, and <code>assets add</code> put our own MP3s on the CDN with CORS that works from itch.</li>
+    <li><b><code>verify --platform mobile</code> on every build</b> never gave a false failure and caught nothing we had not already seen. It is a cheap gate.</li>
+    <li><b>The engine ragdoll and particle fire</b> worked as documented inside a scripted, rewindable game.</li>
+    <li><b>The Stop hook running <code>bitmagic reload</code></b> kept the creator's dev tab current with no effort from the agent.</li>
+    <li><b><code>--single-file</code> builds of 7.7–8.3 MB</b> ran on itch's iframe on desktop and iPhone across ten builds.</li>
   </ul>
 </section>
 <section id="sparks">
   <h2>Spark ledger</h2>
   <p>Every paid job, as it happens: what it made, its cost in sparks, how long it took and whether its output was kept.</p>
-  <div class="table-scroll"><table><thead><tr><th>When</th><th>Command</th><th>What it made</th><th>Sparks</th><th>Time</th><th>Kept?</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>Nothing spent yet</td><td>0</td><td>—</td><td>—</td></tr></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>When</th><th>Command</th><th>What it made</th><th>Sparks</th><th>Time</th><th>Kept?</th></tr></thead><tbody><tr><td>28 Nov</td><td><code>cover</code></td><td>Start-screen cover (later replaced on itch by gameplay frames)</td><td>not recorded</td><td>—</td><td>Yes (in game)</td></tr><tr><td>28 Nov</td><td><code>generate skybox</code></td><td>Night sky over a cloud sea</td><td>not recorded</td><td>—</td><td>Yes</td></tr><tr><td>28 Nov</td><td><code>generate block-type</code> × 2</td><td>Carved-stone texture (first take painted a scene, B14)</td><td>not recorded</td><td>—</td><td>1 of 2</td></tr><tr><td>29 Nov</td><td><code>generate image</code> × 20</td><td>Comic panels between levels</td><td>60</td><td>—</td><td>19 of 20</td></tr><tr><td>29 Nov</td><td><code>generate music</code> × 4</td><td>60 s loops: temple, chase, Vance, ending</td><td>about 60 (estimate)</td><td>—</td><td>Yes</td></tr><tr><td>29 Nov</td><td><code>generate sound</code> × 19</td><td>Tug strains, impacts, crumbles, splats, metal, the hero's engine</td><td>228</td><td>~45 min</td><td>Yes (listen pass pending)</td></tr></tbody></table></div>
+</section>
+<section id="claude-code">
+  <h2>Working with Bitmagic from Claude Code</h2>
+  <p>Recommendations from the agent's side, beyond the cards above. The CLI and docs are written for agents, and it showed: most of the jam ran without the creator touching a terminal. These would close the rest of the gap.</p>
+  <ul class="plain">
+    <li><b><code>--original-prompt</code> on every command is easy to drop.</b> A project setting or environment variable (for example <code>BITMAGIC_ORIGINAL_PROMPT</code>), or picking it up from the session, would count prompts without relying on the agent remembering every call.</li>
+    <li><b>Testing must not take over the owner's desktop</b> (B6). Agents run browsers many times an hour.</li>
+    <li><b>Put the cost and the licence in every <code>--json</code> result:</b> sparks charged, the balance left (B2) and a terms link (B5). That way the agent can log spend and provenance without estimating.</li>
+    <li><b>A non-interactive path for every fix the CLI suggests</b> (B3). An agent cannot answer <code>pnpm approve-builds</code>.</li>
+    <li><b>Silent no-ops are the most expensive bugs for an agent</b> (B9, B11). It cannot see the screen, so a call that does nothing costs a filmed probe each time. Dev-mode warnings for an ignored pose joint, an unloaded clip or a quality change mid-run would each have saved an hour.</li>
+    <li><b>An itch.io target.</b> <code>publish</code> covers bitmagic.ai, Poki, Steam, iOS and GitHub Pages; jams live on itch. <code>bitmagic publish --target itch</code> wrapping butler, with the asset bundling from B4, would make a jam entry one command.</li>
+    <li><b>Say what the warm-up covers</b> (B7) in the mobile docs. That was the one problem the headless tests could not see.</li>
+  </ul>
 </section>
 <section id="changelog">
   <h2>Changelog</h2>
   <ul class="changelog">
+    <li><b>30 Nov 2026 (third edition, the jam build):</b> Collapse shipped. Added B5–B14, a section on working from Claude Code, the jam's wins and the spark ledger. Updated B2 and B4. Replaced Current state.</li>
     <li><b>28 Nov 2026 (second edition, pre-flight):</b> the portrait-mobile pre-flight on a throwaway game; B3–B4 added; four items added to What worked; Slapjam 3 rules in Current state.</li>
     <li><b>27 Nov 2026 (first edition, pre-jam):</b> B1–B2 from the pre-jam evaluation; the evaluation, What worked and Spark ledger sections added.</li>
   </ul>
